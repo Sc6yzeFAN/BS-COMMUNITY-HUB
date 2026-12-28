@@ -3,19 +3,34 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#0e0f14">
     <title>BS Community Hub — Wonderland Archives</title>
     <style>
+        /* ============================================================
+           🎨 ТЕМА И ПЕРЕМЕННЫЕ
+           ============================================================ */
         :root {
-            --bg-dark: #111216;
-            --card-bg: #1e1f24;
-            --card-border: #2c2e36;
-            --accent-purple: #7c3aed;
-            --accent-purple-hover: #6d28d9;
+            /* 🖼 ФОН САЙТА — вставьте сюда ссылку на свой арт, например:
+               --bg-image: url('https://example.com/moy-art.jpg');
+               (по умолчанию — глубокий фиолетово-чёрный градиент с мягким свечением) */
+            --bg-image: none;
+
+            --bg-dark: #0e0f14;
+            --glass-bg: rgba(18, 19, 24, 0.65);
+            --glass-border: rgba(255, 255, 255, 0.09);
+            --glass-highlight: rgba(255, 255, 255, 0.07);
+            --accent-purple: #8b5cf6;
+            --accent-purple-hover: #7c3aed;
             --accent-red: #dc2626;
             --text-main: #f3f4f6;
             --text-muted: #9ca3af;
-            --warning-bg: rgba(234, 179, 8, 0.1);
+            --warning-bg: rgba(234, 179, 8, 0.08);
             --warning-border: #eab308;
+
+            --radius-card: 20px;
+            --radius-poster: 14px;
+            --radius-btn: 12px;
         }
 
         * {
@@ -30,6 +45,64 @@
             color: var(--text-main);
             line-height: 1.6;
             padding: 20px;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        ::selection {
+            background: rgba(139, 92, 246, 0.45);
+            color: #ffffff;
+        }
+
+        /* ============================================================
+           🌌 АТМОСФЕРНЫЙ ФОН (фиксированный, на весь экран)
+           ============================================================ */
+        .bg-glow,
+        .bg-image,
+        .bg-veil {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+        }
+
+        /* Мягкие фиолетовые «пятна света» + глубокий градиент (по умолчанию) */
+        .bg-glow {
+            z-index: -3;
+            background-image:
+                radial-gradient(1100px 750px at 12% 8%, rgba(139, 92, 246, 0.20), transparent 62%),
+                radial-gradient(950px 680px at 88% 94%, rgba(109, 40, 217, 0.18), transparent 64%),
+                radial-gradient(760px 520px at 82% 10%, rgba(76, 29, 149, 0.35), transparent 66%),
+                linear-gradient(158deg, #0d0e13 0%, #14101f 48%, #090a0f 100%);
+            filter: blur(28px);
+            transform: scale(1.08);
+        }
+
+        /* Слой для ВАШЕГО арта — заполняется через переменную --bg-image в :root */
+        .bg-image {
+            z-index: -2;
+            background-image: var(--bg-image);
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        /* Лёгкая вуаль поверх фона — чтобы стекло и текст всегда читались */
+        .bg-veil {
+            z-index: -1;
+            background-image:
+                radial-gradient(130% 130% at 50% 35%, rgba(8, 9, 13, 0.15) 40%, rgba(8, 9, 13, 0.55) 100%),
+                linear-gradient(180deg, rgba(8, 9, 13, 0.22), rgba(8, 9, 13, 0.32));
+        }
+
+        /* ============================================================
+           🧊 МАТОВОЕ СТЕКЛО
+           ============================================================ */
+        .glass {
+            background: var(--glass-bg);
+            -webkit-backdrop-filter: blur(20px) saturate(160%);
+            backdrop-filter: blur(20px) saturate(160%);
+            border: 1px solid var(--glass-border);
+            box-shadow: inset 0 1px 0 var(--glass-highlight), 0 14px 34px rgba(0, 0, 0, 0.35);
         }
 
         .container {
@@ -37,17 +110,33 @@
             margin: 0 auto;
         }
 
+        /* ---------- Плавное появление при загрузке ---------- */
+        @keyframes rise {
+            from { opacity: 0; transform: translateY(24px) scale(0.985); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .container > * {
+            animation: rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+        }
+
+        .container > :nth-child(1) { animation-delay: 0.05s; }
+        .container > :nth-child(2) { animation-delay: 0.12s; }
+        .container > :nth-child(3) { animation-delay: 0.20s; }
+        .container > :nth-child(4) { animation-delay: 0.28s; }
+        .container > :nth-child(5) { animation-delay: 0.36s; }
+        .container > :nth-child(6) { animation-delay: 0.44s; }
+
+        /* ---------- Переключатель языков ---------- */
         .top-bar {
             display: flex;
             justify-content: flex-end;
-            margin-bottom: 10px;
+            margin-bottom: 16px;
         }
 
         .lang-switch {
             display: inline-flex;
-            background-color: var(--card-bg);
-            border: 1px solid var(--card-border);
-            border-radius: 6px;
+            border-radius: var(--radius-btn);
             overflow: hidden;
         }
 
@@ -55,34 +144,36 @@
             background: transparent;
             border: none;
             color: var(--text-muted);
-            padding: 6px 14px;
+            padding: 7px 16px;
             font-size: 0.85rem;
             font-weight: 700;
             cursor: pointer;
-            transition: background 0.2s, color 0.2s;
+            transition: background 0.25s ease, color 0.25s ease;
         }
 
         .lang-btn:hover {
-            color: #fff;
+            color: #ffffff;
         }
 
         .lang-btn.active {
-            background-color: var(--accent-purple);
-            color: #fff;
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-purple-hover));
+            color: #ffffff;
         }
 
+        /* ---------- Шапка ---------- */
         header {
             text-align: center;
-            padding: 30px 20px 40px;
-            border-bottom: 1px solid var(--card-border);
-            margin-bottom: 30px;
+            padding: 34px 24px 38px;
+            border-radius: var(--radius-card);
+            margin-bottom: 26px;
         }
 
         header h1 {
             font-size: 2.2rem;
-            letter-spacing: 1px;
+            letter-spacing: 1.5px;
             margin-bottom: 10px;
-            color: #fff;
+            color: #ffffff;
+            text-shadow: 0 0 28px rgba(139, 92, 246, 0.45);
         }
 
         header p {
@@ -90,22 +181,133 @@
             font-size: 1rem;
         }
 
+        /* ---------- Карточки сборок ---------- */
         .card {
-            background-color: var(--card-bg);
-            border: 1px solid var(--card-border);
-            border-left: 4px solid var(--accent-purple);
-            border-radius: 8px;
-            padding: 24px;
+            border-radius: var(--radius-card);
+            padding: 22px;
             margin-bottom: 24px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+            display: grid;
+            grid-template-columns: 160px 1fr;
+            gap: 22px;
+            align-items: start;
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                        border-color 0.35s ease,
+                        box-shadow 0.35s ease;
         }
 
-        .card.red-accent {
-            border-left-color: var(--accent-red);
+        .card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(255, 255, 255, 0.17);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.12),
+                0 20px 48px rgba(0, 0, 0, 0.5),
+                0 0 36px rgba(139, 92, 246, 0.12);
         }
 
+        .card.red-accent:hover {
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.12),
+                0 20px 48px rgba(0, 0, 0, 0.5),
+                0 0 36px rgba(220, 38, 38, 0.14);
+        }
+
+        .card-body {
+            min-width: 0;
+        }
+
+        /* ---------- Вертикальный постер 3:4 ---------- */
+        .poster {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 3 / 4;
+            border-radius: var(--radius-poster);
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            box-shadow:
+                inset 0 0 0 1px rgba(255, 255, 255, 0.09),
+                inset 0 1px 0 rgba(255, 255, 255, 0.12),
+                0 8px 22px rgba(0, 0, 0, 0.4);
+        }
+
+        .poster-icon {
+            font-size: 2.6rem;
+            filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55));
+            opacity: 0.92;
+        }
+
+        /* Постер 1 (Asset Pack) — чтобы вставить свой арт,
+           замените градиенты на background-image: url('ссылка'); */
+        .poster-1 {
+            background-image:
+                radial-gradient(120% 90% at 30% 18%, rgba(139, 92, 246, 0.30), transparent 62%),
+                linear-gradient(168deg, #241b3a 0%, #14151f 62%, #101017 100%);
+        }
+
+        /* Постер 2 (PC Build) */
+        .poster-2 {
+            background-image:
+                radial-gradient(120% 90% at 30% 18%, rgba(220, 38, 38, 0.24), transparent 62%),
+                linear-gradient(168deg, #2e1620 0%, #171019 62%, #121016 100%);
+        }
+
+        /* Постер 3 (Mobile Port) */
+        .poster-3 {
+            background-image:
+                radial-gradient(120% 90% at 30% 18%, rgba(99, 102, 241, 0.26), transparent 62%),
+                linear-gradient(168deg, #1b1d33 0%, #141522 62%, #101018 100%);
+        }
+
+        /* ---------- Плашки-бейджи ---------- */
+        .badge-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            font-size: 0.66rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            padding: 5px 12px;
+            border-radius: var(--radius-btn);
+            border: 1px solid transparent;
+            white-space: nowrap;
+        }
+
+        .badge.purple {
+            background: rgba(139, 92, 246, 0.16);
+            border-color: rgba(139, 92, 246, 0.42);
+            color: #c4b5fd;
+        }
+
+        .badge.red {
+            background: rgba(220, 38, 38, 0.16);
+            border-color: rgba(220, 38, 38, 0.46);
+            color: #fca5a5;
+        }
+
+        .badge.gold {
+            background: rgba(234, 179, 8, 0.12);
+            border-color: rgba(234, 179, 8, 0.42);
+            color: #fde047;
+        }
+
+        .badge.neutral {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.14);
+            color: #d1d5db;
+        }
+
+        /* ---------- Текст внутри карточек ---------- */
         .card-header {
-            font-size: 0.85rem;
+            font-size: 0.8rem;
             text-transform: uppercase;
             letter-spacing: 1px;
             color: var(--text-muted);
@@ -113,14 +315,14 @@
         }
 
         .card-title {
-            font-size: 1.4rem;
+            font-size: 1.35rem;
             font-weight: 700;
             margin-bottom: 12px;
-            color: #fff;
+            color: #ffffff;
         }
 
         .card-desc {
-            color: #d1d5db;
+            color: #cbd5e1;
             margin-bottom: 16px;
             font-size: 0.95rem;
         }
@@ -128,7 +330,7 @@
         .section-title {
             font-weight: 600;
             margin: 16px 0 8px 0;
-            color: #fff;
+            color: #ffffff;
             font-size: 1rem;
         }
 
@@ -143,6 +345,24 @@
             margin-bottom: 6px;
         }
 
+        li::marker {
+            color: var(--accent-purple);
+        }
+
+        li strong {
+            color: #f3f4f6;
+        }
+
+        code {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 1px 7px;
+            border-radius: 6px;
+            font-size: 0.85em;
+            color: #e9d5ff;
+        }
+
+        /* ---------- Кнопки ---------- */
         .btn-group {
             display: flex;
             flex-wrap: wrap;
@@ -151,149 +371,257 @@
         }
 
         .btn {
+            position: relative;
+            overflow: hidden;
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            background-color: var(--accent-purple);
-            color: #fff;
+            background: linear-gradient(135deg, var(--accent-purple) 0%, var(--accent-purple-hover) 100%);
+            color: #ffffff;
             text-decoration: none;
-            padding: 10px 18px;
-            border-radius: 6px;
+            padding: 11px 20px;
+            border-radius: var(--radius-btn);
             font-weight: 600;
             font-size: 0.95rem;
-            transition: background 0.2s ease, transform 0.1s ease;
+            box-shadow: 0 6px 18px rgba(124, 58, 237, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.20);
+            transition: transform 0.18s ease, box-shadow 0.25s ease, filter 0.25s ease, opacity 0.2s ease;
         }
 
         .btn:hover {
-            background-color: var(--accent-purple-hover);
-            transform: translateY(-1px);
+            filter: brightness(1.12);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 26px rgba(124, 58, 237, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.20);
+        }
+
+        .btn:active {
+            transform: translateY(0) scale(0.96);
+            transition: transform 0.07s ease;
+        }
+
+        /* Перелив-блик при наведении */
+        .btn::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -80%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.30), transparent);
+            transform: skewX(-20deg);
+            transition: left 0.55s ease;
+            pointer-events: none;
+        }
+
+        .btn:hover::after {
+            left: 130%;
         }
 
         .btn.secondary {
-            background-color: #2d3039;
-            border: 1px solid #404452;
+            background: rgba(255, 255, 255, 0.055);
+            border: 1px solid rgba(255, 255, 255, 0.13);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
         }
 
         .btn.secondary:hover {
-            background-color: #383c47;
+            background: rgba(255, 255, 255, 0.10);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 8px 20px rgba(0, 0, 0, 0.35);
         }
 
+        .btn.red {
+            background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+            box-shadow: 0 6px 18px rgba(220, 38, 38, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.20);
+        }
+
+        .btn.red:hover {
+            box-shadow: 0 10px 26px rgba(220, 38, 38, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.20);
+        }
+
+        /* ---------- Предупреждения ---------- */
         .warning-box {
-            background-color: var(--warning-bg);
+            background: var(--warning-bg);
+            border: 1px solid rgba(234, 179, 8, 0.22);
             border-left: 3px solid var(--warning-border);
             padding: 12px 16px;
-            border-radius: 4px;
+            border-radius: 10px;
             margin-top: 16px;
             font-size: 0.88rem;
             color: #fde047;
         }
 
+        /* ---------- Футер ---------- */
         footer {
             text-align: center;
             color: var(--text-muted);
             font-size: 0.85rem;
-            margin-top: 40px;
-            padding-top: 20px;
-            border-top: 1px solid var(--card-border);
+            margin-top: 34px;
+            padding: 16px;
+            border-radius: 16px;
+        }
+
+        /* ---------- Плавное переключение языков ---------- */
+        [data-i18n]:not(.btn) {
+            transition: opacity 0.22s ease, transform 0.22s ease;
+        }
+
+        .i18n-fade {
+            opacity: 0;
+            transform: translateY(6px);
+        }
+
+        /* ---------- Мобильная версия ---------- */
+        @media (max-width: 640px) {
+            body { padding: 12px; }
+            .top-bar { justify-content: center; }
+            header { padding: 26px 18px 30px; }
+            header h1 { font-size: 1.65rem; }
+            .card { grid-template-columns: 1fr; gap: 18px; padding: 20px; }
+            .poster { max-width: 220px; margin: 0 auto; }
+            .btn { flex: 1 1 auto; justify-content: center; text-align: center; }
+        }
+
+        /* ---------- Уважение к системным настройкам анимации ---------- */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation: none !important;
+                transition: none !important;
+            }
         }
     </style>
 </head>
 <body>
 
+<!-- Атмосферный фон: свечение + ваш арт (--bg-image) + затемняющая вуаль -->
+<div class="bg-glow" aria-hidden="true"></div>
+<div class="bg-image" aria-hidden="true"></div>
+<div class="bg-veil" aria-hidden="true"></div>
+
 <div class="container">
     <!-- Переключатель языков -->
     <div class="top-bar">
-        <div class="lang-switch">
+        <div class="lang-switch glass">
             <button class="lang-btn active" id="btn-ru" onclick="setLanguage('ru')">RU</button>
             <button class="lang-btn" id="btn-en" onclick="setLanguage('en')">EN</button>
         </div>
     </div>
 
-    <header>
+    <header class="glass">
         <h1>⚔️ BS COMMUNITY HUB</h1>
         <p data-i18n="subtitle">Wonderland Archives • Сборки, мобильные порты, ассеты и ресурсы сообщества</p>
     </header>
 
     <!-- Карточка 1: Wonderland Archives -->
-    <div class="card">
-        <div class="card-header">Wonderland Archives • Curated Collection</div>
-        <div class="card-title">⚔️ The Ultimate Black Souls Asset Pack</div>
-        <p class="card-desc" data-i18n="c1_desc">
-            Крупнейший структурированный архив визуальных материалов для видеомонтажеров, создателей эдитов и фанатов серии. Более 3 000 уникальных файлов без водяных знаков и битых ссылок.
-        </p>
-        <div class="section-title" data-i18n="c1_inside">📂 Что внутри архива:</div>
-        <ul>
-            <li data-i18n="c1_li1"><strong>3,000+ уникальных ассетов:</strong> арты в высоком разрешении, вырезки на прозрачном фоне (.png) и оверлеи.</li>
-            <li data-i18n="c1_li2"><strong>Удобная сортировка:</strong> отдельные папки для ключевых персонажей (Alice, Red Hood, Mabel, Elma, Miranda и др.).</li>
-            <li data-i18n="c1_li3"><strong>Эдиты и футажи:</strong> готовые переходы, шейки и фанатские анимации.</li>
-        </ul>
-        <div class="btn-group">
-            <a href="https://drive.google.com/drive/u/3/folders/1BTsQdliAYyAM0H1Qan0PVkxlAH7iOjHg" target="_blank" rel="noopener noreferrer" class="btn" data-i18n="c1_btn">
-                🔗 Открыть Google Drive Архив
-            </a>
+    <article class="card glass">
+        <!-- Постер: свой арт вставляется в CSS в классе .poster-1 -->
+        <div class="poster poster-1" aria-hidden="true">
+            <span class="poster-icon">🎨</span>
         </div>
-    </div>
+        <div class="card-body">
+            <div class="badge-row">
+                <span class="badge purple" data-i18n="b1_files">3,000+ ФАЙЛОВ</span>
+                <span class="badge neutral" data-i18n="b1_nowm">БЕЗ ВОДЯНЫХ ЗНАКОВ</span>
+                <span class="badge neutral" data-i18n="b1_fmt">PNG / ОВЕРЛЕИ</span>
+            </div>
+            <div class="card-header" data-i18n="c1_head">Wonderland Archives • Кураторская коллекция</div>
+            <h2 class="card-title">⚔️ The Ultimate Black Souls Asset Pack</h2>
+            <p class="card-desc" data-i18n="c1_desc">
+                Крупнейший структурированный архив визуальных материалов для видеомонтажеров, создателей эдитов и фанатов серии. Более 3 000 уникальных файлов без водяных знаков и битых ссылок.
+            </p>
+            <div class="section-title" data-i18n="c1_inside">📂 Что внутри архива:</div>
+            <ul>
+                <li data-i18n="c1_li1"><strong>3,000+ уникальных ассетов:</strong> арты в высоком разрешении, вырезки на прозрачном фоне (.png) и оверлеи.</li>
+                <li data-i18n="c1_li2"><strong>Удобная сортировка:</strong> отдельные папки для ключевых персонажей (Alice, Red Hood, Mabel, Elma, Miranda и др.).</li>
+                <li data-i18n="c1_li3"><strong>Эдиты и футажи:</strong> готовые переходы, шейки и фанатские анимации.</li>
+            </ul>
+            <div class="btn-group">
+                <a href="https://drive.google.com/drive/u/3/folders/1BTsQdliAYyAM0H1Qan0PVkxlAH7iOjHg" target="_blank" rel="noopener noreferrer" class="btn" data-i18n="c1_btn">
+                    🔗 Открыть Google Drive Архив
+                </a>
+            </div>
+        </div>
+    </article>
 
     <!-- Карточка 2: PC Сборка Black Souls II -->
-    <div class="card red-accent">
-        <div class="card-header">PC Release • Windows</div>
-        <div class="card-title" data-i18n="c2_title">👀 Black Souls II (Standalone Build / Полная версия)</div>
-        <p class="card-desc" data-i18n="c2_desc">
-            Мрачная тактическая RPG с элементами тёмного фэнтези и глубоким сюжетом. Все необходимые ресурсы и модификации уже интегрированы в единый архив.
-        </p>
-        <div class="section-title" data-i18n="install_title">📌 Инструкция по установке (читать внимательно):</div>
-        <ol>
-            <li data-i18n="c2_step1">Перейдите по ссылке ниже и скачайте архив проекта.</li>
-            <li data-i18n="c2_step2">Распакуйте его в удобную папку на ПК (желательно, чтобы в пути к папке <strong>не было кириллицы</strong>).</li>
-            <li data-i18n="c2_step3"><strong>ВАЖНО:</strong> Запускайте игру строго через файл <code>Loader.exe</code> от имени администратора.</li>
-            <li data-i18n="c2_step4">Играйте!</li>
-        </ol>
-        <div class="btn-group">
-            <a href="https://drive.google.com/file/d/1gEZCGEGK4PM-8U_hzewoQYE0QtUN-NM1/view?usp=drive_link" target="_blank" rel="noopener noreferrer" class="btn" data-i18n="c2_btn">
-                📥 Скачать сборку (Google Drive)
-            </a>
+    <article class="card red-accent glass">
+        <!-- Постер: свой арт вставляется в CSS в классе .poster-2 -->
+        <div class="poster poster-2" aria-hidden="true">
+            <span class="poster-icon">👀</span>
         </div>
-        <div class="warning-box" data-i18n="c2_warn">
-            ⚠️ <strong>Важно:</strong> Защитник Windows может выдавать ложные срабатывания на кастомный загрузчик (Loader.exe). При необходимости добавьте папку с игрой в исключения антивируса.
+        <div class="card-body">
+            <div class="badge-row">
+                <span class="badge red" data-i18n="b2_full">ПОЛНАЯ СБОРКА</span>
+                <span class="badge neutral" data-i18n="b2_os">WINDOWS</span>
+                <span class="badge purple" data-i18n="b2_ver">v1.6</span>
+            </div>
+            <div class="card-header" data-i18n="c2_head">PC-релиз • Windows</div>
+            <h2 class="card-title" data-i18n="c2_title">👀 Black Souls II (Standalone Build / Полная версия)</h2>
+            <p class="card-desc" data-i18n="c2_desc">
+                Мрачная тактическая RPG с элементами тёмного фэнтези и глубоким сюжетом. Все необходимые ресурсы и модификации уже интегрированы в единый архив.
+            </p>
+            <div class="section-title" data-i18n="install_title">📌 Инструкция по установке (читать внимательно):</div>
+            <ol>
+                <li data-i18n="c2_step1">Перейдите по ссылке ниже и скачайте архив проекта.</li>
+                <li data-i18n="c2_step2">Распакуйте его в удобную папку на ПК (желательно, чтобы в пути к папке <strong>не было кириллицы</strong>).</li>
+                <li data-i18n="c2_step3"><strong>ВАЖНО:</strong> Запускайте игру строго через файл <code>Loader.exe</code> от имени администратора.</li>
+                <li data-i18n="c2_step4">Играйте!</li>
+            </ol>
+            <div class="btn-group">
+                <a href="https://drive.google.com/file/d/1gEZCGEGK4PM-8U_hzewoQYE0QtUN-NM1/view?usp=drive_link" target="_blank" rel="noopener noreferrer" class="btn red" data-i18n="c2_btn">
+                    📥 Скачать сборку (Google Drive)
+                </a>
+            </div>
+            <div class="warning-box" data-i18n="c2_warn">
+                ⚠️ <strong>Важно:</strong> Защитник Windows может выдавать ложные срабатывания на кастомный загрузчик (Loader.exe). При необходимости добавьте папку с игрой в исключения антивируса.
+            </div>
         </div>
-    </div>
+    </article>
 
     <!-- Карточка 3: Мобильный порт -->
-    <div class="card">
-        <div class="card-header">Mobile Port • Android / iOS</div>
-        <div class="card-title" data-i18n="c3_title">📱 Мобильный порт Black Souls I & II</div>
-        <p class="card-desc" data-i18n="c3_desc">
-            Предустановленные сборки для запуска на мобильных устройствах. 100% без цензуры, оригинальные текстуры и чистый ПК-перевод без изменений.
-        </p>
-        <div class="section-title" data-i18n="c3_install">📌 Инструкция по запуску:</div>
-        <ol>
-            <li data-i18n="c3_step1">Скачайте нужную часть игры и файл конфигурации (Mobile Config) по кнопкам ниже.</li>
-            <li data-i18n="c3_step2">Распакуйте архивы в удобную папку на телефоне.</li>
-            <li data-i18n="c3_step3">Запустите игру через мобильный эмулятор (например, XP Pocket / JoiPlay), выбрав главный исполняемый файл.</li>
-        </ol>
-        <div class="btn-group">
-            <a href="https://drive.google.com/file/d/1a36qvdRWGZxwY_j8jrLrBD07HsbHcvjs/view?usp=drive_link" target="_blank" rel="noopener noreferrer" class="btn">
-                🇷🇺 Black Souls I (RU)
-            </a>
-            <a href="https://drive.google.com/file/d/1zjVDhHjhElGgF-yD14U3dPjzn2aPMXbv/view?usp=drive_link" target="_blank" rel="noopener noreferrer" class="btn">
-                🇷🇺 Black Souls II (RU)
-            </a>
-            <a href="https://drive.google.com/file/d/1w4uaedF7xnA_Sxnr4vv8dxAVorCM64Qh/view?usp=drive_link" target="_blank" rel="noopener noreferrer" class="btn secondary">
-                🇬🇧 Black Souls I (ENG)
-            </a>
-            <a href="https://drive.google.com/file/d/1fFBVKcIVZ0_kK614TtIyj4DMwEdrSfp-/view?usp=drive_link" target="_blank" rel="noopener noreferrer" class="btn secondary">
-                🇬🇧 Black Souls II (ENG)
-            </a>
-            <a href="https://drive.google.com/file/d/1pJZ2y2T6TVLJeTgTkkiJxFjc5oElEeDZ/view?usp=drive_link" target="_blank" rel="noopener noreferrer" class="btn secondary">
-                ⚙️ Mobile Config
-            </a>
+    <article class="card glass">
+        <!-- Постер: свой арт вставляется в CSS в классе .poster-3 -->
+        <div class="poster poster-3" aria-hidden="true">
+            <span class="poster-icon">📱</span>
         </div>
-        <div class="warning-box" data-i18n="c3_warn">
-            ⚠️ <strong>Важно:</strong> Системы безопасности смартфона могут предупреждать о кастомных скриптах. Разрешите приложению-эмулятору доступ к памяти устройства в настройках.
+        <div class="card-body">
+            <div class="badge-row">
+                <span class="badge gold" data-i18n="b3_unc">100% БЕЗ ЦЕНЗУРЫ</span>
+                <span class="badge neutral" data-i18n="b3_os">ANDROID / iOS</span>
+                <span class="badge purple" data-i18n="b3_lang">RU + ENG</span>
+            </div>
+            <div class="card-header" data-i18n="c3_head">Мобильный порт • Android / iOS</div>
+            <h2 class="card-title" data-i18n="c3_title">📱 Мобильный порт Black Souls I &amp; II</h2>
+            <p class="card-desc" data-i18n="c3_desc">
+                Предустановленные сборки для запуска на мобильных устройствах. 100% без цензуры, оригинальные текстуры и чистый ПК-перевод без изменений.
+            </p>
+            <div class="section-title" data-i18n="c3_install">📌 Инструкция по запуску:</div>
+            <ol>
+                <li data-i18n="c3_step1">Скачайте нужную часть игры и файл конфигурации (Mobile Config) по кнопкам ниже.</li>
+                <li data-i18n="c3_step2">Распакуйте архивы в удобную папку на телефоне.</li>
+                <li data-i18n="c3_step3">Запустите игру через мобильный эмулятор (например, XP Pocket / JoiPlay), выбрав главный исполняемый файл.</li>
+            </ol>
+            <div class="btn-group">
+                <a href="https://drive.google.com/file/d/1a36qvdRWGZxwY_j8jrLrBD07HsbHcvjs/view?usp=drive_link" target="_blank" rel="noopener noreferrer" class="btn">
+                    🇷🇺 Black Souls I (RU)
+                </a>
+                <a href="https://drive.google.com/file/d/1zjVDhHjhElGgF-yD14U3dPjzn2aPMXbv/view?usp=drive_link" target="_blank" rel="noopener noreferrer" class="btn">
+                    🇷🇺 Black Souls II (RU)
+                </a>
+                <a href="https://drive.google.com/file/d/1w4uaedF7xnA_Sxnr4vv8dxAVorCM64Qh/view?usp=drive_link" target="_blank" rel="noopener noreferrer" class="btn secondary">
+                    🇬🇧 Black Souls I (ENG)
+                </a>
+                <a href="https://drive.google.com/file/d/1fFBVKcIVZ0_kK614TtIyj4DMwEdrSfp-/view?usp=drive_link" target="_blank" rel="noopener noreferrer" class="btn secondary">
+                    🇬🇧 Black Souls II (ENG)
+                </a>
+                <a href="https://drive.google.com/file/d/1pJZ2y2T6TVLJeTgTkkiJxFjc5oElEeDZ/view?usp=drive_link" target="_blank" rel="noopener noreferrer" class="btn secondary">
+                    ⚙️ Mobile Config
+                </a>
+            </div>
+            <div class="warning-box" data-i18n="c3_warn">
+                ⚠️ <strong>Важно:</strong> Системы безопасности смартфона могут предупреждать о кастомных скриптах. Разрешите приложению-эмулятору доступ к памяти устройства в настройках.
+            </div>
         </div>
-    </div>
+    </article>
 
-    <footer data-i18n="footer">
+    <footer class="glass" data-i18n="footer">
         BS Community Hub • Некоммерческий фанатский проект
     </footer>
 </div>
@@ -302,12 +630,20 @@
     const translations = {
         ru: {
             subtitle: "Wonderland Archives • Сборки, мобильные порты, ассеты и ресурсы сообщества",
+            c1_head: "Wonderland Archives • Кураторская коллекция",
+            b1_files: "3,000+ ФАЙЛОВ",
+            b1_nowm: "БЕЗ ВОДЯНЫХ ЗНАКОВ",
+            b1_fmt: "PNG / ОВЕРЛЕИ",
             c1_desc: "Крупнейший структурированный архив визуальных материалов для видеомонтажеров, создателей эдитов и фанатов серии. Более 3 000 уникальных файлов без водяных знаков и битых ссылок.",
             c1_inside: "📂 Что внутри архива:",
             c1_li1: "<strong>3,000+ уникальных ассетов:</strong> арты в высоком разрешении, вырезки на прозрачном фоне (.png) и оверлеи.",
             c1_li2: "<strong>Удобная сортировка:</strong> отдельные папки для ключевых персонажей (Alice, Red Hood, Mabel, Elma, Miranda и др.).",
             c1_li3: "<strong>Эдиты и футажи:</strong> готовые переходы, шейки и фанатские анимации.",
             c1_btn: "🔗 Открыть Google Drive Архив",
+            c2_head: "PC-релиз • Windows",
+            b2_full: "ПОЛНАЯ СБОРКА",
+            b2_os: "WINDOWS",
+            b2_ver: "v1.6",
             c2_title: "👀 Black Souls II (Standalone Build / Полная версия)",
             c2_desc: "Мрачная тактическая RPG с элементами тёмного фэнтези и глубоким сюжетом. Все необходимые ресурсы и модификации уже интегрированы в единый архив.",
             install_title: "📌 Инструкция по установке (читать внимательно):",
@@ -317,6 +653,10 @@
             c2_step4: "Играйте!",
             c2_btn: "📥 Скачать сборку (Google Drive)",
             c2_warn: "⚠️ <strong>Важно:</strong> Защитник Windows может выдавать ложные срабатывания на кастомный загрузчик (Loader.exe). При необходимости добавьте папку с игрой в исключения антивируса.",
+            c3_head: "Мобильный порт • Android / iOS",
+            b3_unc: "100% БЕЗ ЦЕНЗУРЫ",
+            b3_os: "ANDROID / iOS",
+            b3_lang: "RU + ENG",
             c3_title: "📱 Мобильный порт Black Souls I & II",
             c3_desc: "Предустановленные сборки для запуска на мобильных устройствах. 100% без цензуры, оригинальные текстуры и чистый ПК-перевод без изменений.",
             c3_install: "📌 Инструкция по запуску:",
@@ -328,12 +668,20 @@
         },
         en: {
             subtitle: "Wonderland Archives • Builds, mobile ports, assets, and community resources",
+            c1_head: "Wonderland Archives • Curated Collection",
+            b1_files: "3,000+ FILES",
+            b1_nowm: "NO WATERMARKS",
+            b1_fmt: "PNG / OVERLAYS",
             c1_desc: "The largest, cleanest, and most meticulously organized asset vault built for video editors, motion designers, and dedicated fans. Over 3,000+ unique files with no watermarks or dead links.",
             c1_inside: "📂 What's inside the vault:",
             c1_li1: "<strong>3,000+ Unique Assets:</strong> High-res illustrations, clean transparent cutouts (.png), and ready-to-use overlays.",
             c1_li2: "<strong>Flawless Sorting:</strong> Dedicated folders for every major entity (Alice, Red Hood, Mabel, Elma, Miranda, and more).",
             c1_li3: "<strong>Edits & Motion Footages:</strong> Pre-made edits, shakes, transitions, and exclusive custom animations.",
             c1_btn: "🔗 Open Google Drive Archive",
+            c2_head: "PC Release • Windows",
+            b2_full: "FULL BUILD",
+            b2_os: "WINDOWS",
+            b2_ver: "v1.6",
             c2_title: "👀 Black Souls II (Standalone Build / Full Version)",
             c2_desc: "A dark tactical RPG with dark fantasy elements and a deep storyline. All necessary game resources and modifications are packed together into a single archive.",
             install_title: "📌 Installation Guide (read carefully):",
@@ -343,6 +691,10 @@
             c2_step4: "Play and enjoy!",
             c2_btn: "📥 Download Build (Google Drive)",
             c2_warn: "⚠️ <strong>Important:</strong> Windows Defender may show false positives for the custom loader (Loader.exe). Add the game folder to your antivirus exclusions if needed.",
+            c3_head: "Mobile Port • Android / iOS",
+            b3_unc: "100% UNCENSORED",
+            b3_os: "ANDROID / iOS",
+            b3_lang: "RU + ENG",
             c3_title: "📱 Black Souls I & II Mobile Port",
             c3_desc: "Pre-configured builds for mobile devices. 100% uncensored, original visual assets and textures, with a clean direct PC translation.",
             c3_install: "📌 Launch Guide:",
@@ -354,24 +706,39 @@
         }
     };
 
-    function setLanguage(lang) {
+    function setLanguage(lang, animate = true) {
         document.documentElement.lang = lang;
         localStorage.setItem('bs_hub_lang', lang);
 
         document.getElementById('btn-ru').classList.toggle('active', lang === 'ru');
         document.getElementById('btn-en').classList.toggle('active', lang === 'en');
 
-        document.querySelectorAll('[data-i18n]').forEach(el => {
-            const key = el.getAttribute('data-i18n');
-            if (translations[lang][key]) {
-                el.innerHTML = translations[lang][key];
-            }
-        });
+        const els = document.querySelectorAll('[data-i18n]');
+        const applyTexts = () => {
+            els.forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[lang][key]) {
+                    el.innerHTML = translations[lang][key];
+                }
+            });
+        };
+
+        if (!animate) {
+            applyTexts();
+            return;
+        }
+
+        // Плавное затухание -> подмена текста -> плавное появление
+        els.forEach(el => el.classList.add('i18n-fade'));
+        setTimeout(() => {
+            applyTexts();
+            els.forEach(el => el.classList.remove('i18n-fade'));
+        }, 180);
     }
 
-    // Загрузка сохраненного языка при открытии страницы
+    // Загрузка сохраненного языка при открытии страницы (без анимации)
     const savedLang = localStorage.getItem('bs_hub_lang') || 'ru';
-    setLanguage(savedLang);
+    setLanguage(savedLang, false);
 </script>
 
 </body>
