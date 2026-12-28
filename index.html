@@ -736,7 +736,7 @@
 
 <script>
     const translations = {
-               en: {
+        en: {
             kicker: "Sc6yze",
             subtitle: "Localization patchers, mobile configs, assets and community resources.",
             c1_head: "Sc6yze — Curated Collection",
@@ -750,15 +750,15 @@
             c1_li3: "<strong>Edits & footage:</strong> ready-made transitions, shakes and fan animations.",
             c2_head: "PC Patchers — Windows",
             c2_title: "Black Souls II — GUI Patchers",
-            m2: "GUI Patcher \u00B7 Windows \u00B7 v1.6 \u00B7 ENG / RU",
-            c2_desc: "Standalone GUI patchers with automatic Steam folder detection and one-click backup/restore. Installs cleanly on top of your base copy of the game.",
+            m2: "GUI Patcher \u00B7 Windows \u00B7 Requires RPG Maker VX Ace RTP",
+            c2_desc: "Standalone GUI patchers with automatic Steam folder detection and one-click backup/restore. Installs cleanly on top of your base copy of the game (RPG Maker VX Ace RTP required).",
             c2_btn: "Download patcher",
             acc2: "Installation guide",
-            c2_step1: "Download the required patcher archive (ENG or RU) using the links above.",
-            c2_step2: "Extract the archive and run the patcher executable.",
-            c2_step3: "Select your Black Souls II game folder (or let it auto-detect Steam) and click <strong>Apply patch</strong>.",
-            c2_step4: "Launch the game via <code>Loader.exe</code> (for non-Steam versions, install RPG Maker VX Ace RTP first).",
-            n2: "Note — Windows Defender may show false positives for custom patchers and loaders. Add the game folder to your antivirus exclusions if needed.",
+            c2_step1: "<strong>Important:</strong> download and install <strong>RPG Maker VX Ace RTP</strong> first (required for non-Steam / DLsite versions).",
+            c2_step2: "Download the required patcher archive (ENG or RU) using the links above and extract it.",
+            c2_step3: "Run the patcher, select your Black Souls II game folder (or let it auto-detect Steam), and click <strong>Apply patch</strong>.",
+            c2_step4: "Launch the game strictly via <code>Loader.exe</code>.",
+            n2: "Note — Missing audio/sprite errors (e.g. Sword1 / Evil) happen if RPG Maker VX Ace RTP is not installed. Windows Defender may also show false positives for custom patchers.",
             c3_head: "Mobile Setup — Android / iOS",
             c3_title: "Black Souls I & II — Mobile Patches & Configs",
             m3: "Android / iOS \u00B7 Localization \u00B7 RU + ENG",
@@ -789,15 +789,15 @@
             c1_li3: "<strong>Эдиты и футажи:</strong> готовые переходы, шейки и фанатские анимации.",
             c2_head: "ПК-патчеры — Windows",
             c2_title: "Black Souls II — GUI-патчеры",
-            m2: "GUI-патчер \u00B7 Windows \u00B7 v1.6 \u00B7 ENG / RU",
-            c2_desc: "Автономные GUI-патчеры с автопоиском папки Steam и функцией отката (Backup / Restore). Аккуратно устанавливаются поверх вашей базовой копии игры.",
+            m2: "GUI-патчер \u00B7 Windows \u00B7 Требуется RPG Maker VX Ace RTP",
+            c2_desc: "Автономные GUI-патчеры с автопоиском папки Steam и функцией отката (Backup / Restore). Устанавливаются поверх базовой копии игры (требуется пакет RPG Maker VX Ace RTP).",
             c2_btn: "Скачать патчер",
             acc2: "Инструкция по установке",
-            c2_step1: "Скачайте нужный архив с патчером (ENG или RU) по ссылкам выше.",
-            c2_step2: "Распакуйте архив и запустите исполняемый файл патчера.",
-            c2_step3: "Укажите папку с установленной Black Souls II (или используйте автопоиск Steam) и нажмите <strong>Apply patch</strong>.",
-            c2_step4: "Запустите игру через <code>Loader.exe</code> (для не-Steam версий предварительно установите RPG Maker VX Ace RTP).",
-            n2: "Примечание — Защитник Windows может выдавать ложные срабатывания на кастомные патчеры и загрузчики. При необходимости добавьте папку с игрой в исключения антивируса.",
+            c2_step1: "<strong>Обязательно:</strong> сначала скачайте и установите <strong>RPG Maker VX Ace RTP</strong> (без него на не-Steam / DLsite версиях будут ошибки звуков и спрайтов).",
+            c2_step2: "Скачайте нужный архив с патчером (ENG или RU) по ссылкам выше и распакуйте его.",
+            c2_step3: "Запустите патчер, выберите папку с Black Souls II (или используйте автопоиск Steam) и нажмите <strong>Apply patch</strong>.",
+            c2_step4: "Запускайте игру строго через файл <code>Loader.exe</code>.",
+            n2: "Примечание — ошибки отсутствия файлов (например, Sword1 или Evil) возникают только если не установлен RPG Maker VX Ace RTP. Также Защитник Windows может ложно реагировать на кастомные патчеры.",
             c3_head: "Мобильная настройка — Android / iOS",
             c3_title: "Black Souls I & II — Патчи и конфиги",
             m3: "Android / iOS \u00B7 Локализация \u00B7 RU + ENG",
@@ -815,6 +815,7 @@
             footer: "BS Community Hub — некоммерческий фанатский проект"
         }
     };
+
 
 
     // Default language: English (so EN visitors see the site right away).
