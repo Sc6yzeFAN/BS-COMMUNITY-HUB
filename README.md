@@ -20,4 +20,4 @@ A strictly non-commercial fan community hub, documentation portal, and standalon
 The website source code and custom patcher/RGSS3 integration scripts created by **Sc6yze** are licensed under the [MIT License](LICENSE). All third-party trademarks, game titles, and assets belong to their respective owners.
 
 ## Contact & Support
-For technical support, bug reports, or community inquiries, please join our Discord server: [discord.gg/z68JD9pBs3](https://discord.com)
+For technical support, bug reports, or community inquiries, please join our Discord server: [discord.gg/z68JD9pBs3](https://discord.gg/z68JD9pBs3)
